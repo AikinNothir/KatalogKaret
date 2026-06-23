@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="KatalogKaret:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/KatalogKaret_jar</output-path>
+    <root id="archive" name="KatalogKaret.jar">
+      <element id="module-output" name="KatalogKaret" />
+    </root>
+  </artifact>
+</component>
