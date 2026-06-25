@@ -20,7 +20,6 @@ public class Knihovna extends JFrame {
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private KolekceImpl kolekce = new KolekceImpl();
-    private PersistenceManager pm = new CsvPersistenceManager("data.csv");
     private File aktualniSoubor;
 
     /**Checkboxy rarit*/
@@ -97,8 +96,6 @@ public class Knihovna extends JFrame {
         btCena.addActionListener(e -> cena());
         btEdituj.addActionListener(e -> editujKartu());
 
-
-        /**tlacitka toolboxu*/
         tb.add(btPridej);
         tb.add(btEdituj);
         tb.add(btVyhledej);
@@ -138,6 +135,7 @@ public class Knihovna extends JFrame {
         );
 
         if (hledany == null || hledany.isBlank()) {
+            vypisKarty();
             return;
         }
 
