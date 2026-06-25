@@ -3,10 +3,12 @@ package gui;
 import model.*;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.util.List;
@@ -18,8 +20,8 @@ public class Knihovna extends JFrame {
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private KolekceImpl kolekce = new KolekceImpl();
-
     private PersistenceManager pm = new CsvPersistenceManager("data.csv");
+    private File aktualniSoubor;
 
     /**Checkboxy rarit*/
     private final JCheckBox cbCommon = new JCheckBox("COMMON");
@@ -68,7 +70,8 @@ public class Knihovna extends JFrame {
         JButton btVypis = new JButton("Vypis karty");
         JButton btPocet = new JButton("Pocet karet");
         JButton btCena = new JButton("Celkova cena");
-        JButton btUlozit = new JButton("Uloz karty");
+        JButton btUlozit = new JButton("Ulozit");
+        JButton btUlozitJako = new JButton("Ulozit jako...");
         JButton btNacist = new JButton("Nacti karty");
 
 
@@ -87,6 +90,7 @@ public class Knihovna extends JFrame {
         });
         btVyhledej.addActionListener(e -> vyhledej());
         btUlozit.addActionListener(e -> ulozit());
+        btUlozitJako.addActionListener(e -> ulozitJako());
         btNacist.addActionListener(e -> nacist());
         btSmaz.addActionListener(e -> smaz());
         btPocet.addActionListener(e -> pocet());
@@ -104,6 +108,7 @@ public class Knihovna extends JFrame {
         tb.add(btCena);
         tb.addSeparator();
         tb.add(btUlozit);
+        tb.add(btUlozitJako);
         tb.add(btNacist);
     }
 
@@ -262,24 +267,89 @@ public class Knihovna extends JFrame {
     }
 
     private void nacist() {
-        try {
-            kolekce = (KolekceImpl) pm.nactiVse();
-            vypisKarty();
-        } catch (PersistenceException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(Knihovna.this, e.getMessage(), "Chyba", JOptionPane.ERROR_MESSAGE);
+
+        JFileChooser fc = new JFileChooser();
+
+        FileNameExtensionFilter filter =
+                new FileNameExtensionFilter(
+                        "CSV soubory (*.csv)",
+                        "csv"
+                );
+
+        fc.setFileFilter(filter);
+        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+
+            String fileName = fc.getSelectedFile().getAbsolutePath();
+
+            try {
+                PersistenceManager pm =
+                        new CsvPersistenceManager(fileName);
+
+                kolekce = (KolekceImpl) pm.nactiVse();
+
+                vypisKarty();
+
+            } catch (PersistenceException e) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        e.getMessage(),
+                        "Chyba",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
         }
     }
 
     private void ulozit() {
-        try {
-            pm.ulozVse(kolekce);
-            JOptionPane.showMessageDialog(this,"Data ulozena");
-        } catch (PersistenceException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(Knihovna.this, e.getMessage(), "Chyba", JOptionPane.ERROR_MESSAGE);
+
+        if (aktualniSoubor == null) {
+            ulozitJako();
+            return;
         }
 
+        try {
+            PersistenceManager pm = new CsvPersistenceManager(aktualniSoubor.getAbsolutePath());
+            pm.ulozVse(kolekce);
+            JOptionPane.showMessageDialog(this,"Data ulozena");
+
+        } catch (PersistenceException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+
+    }
+
+    private void ulozitJako() {
+
+        JFileChooser fc = new JFileChooser();
+
+        FileNameExtensionFilter filter =
+                new FileNameExtensionFilter(
+                        "CSV soubory (*.csv)",
+                        "csv"
+                );
+
+        fc.setFileFilter(filter);
+
+        if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+
+            aktualniSoubor = fc.getSelectedFile();
+
+            try {
+                PersistenceManager pm =
+                        new CsvPersistenceManager(aktualniSoubor.getAbsolutePath());
+
+                pm.ulozVse(kolekce);
+                JOptionPane.showMessageDialog(this,"Data ulozena");
+
+            } catch (PersistenceException e) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        e.getMessage(),
+                        "Chyba",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        }
     }
 
     private void editujKartu() {

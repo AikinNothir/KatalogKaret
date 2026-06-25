@@ -10,12 +10,10 @@ import java.time.format.DateTimeParseException;
 
 public class CsvPersistenceManager implements PersistenceManager {
     private String fileName;
-    private Kolekce kolekce;
     private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     public CsvPersistenceManager(String fileName) {
         this.fileName = fileName;
-        this.kolekce = kolekce;
     }
 
     @Override
